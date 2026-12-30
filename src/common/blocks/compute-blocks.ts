@@ -18,6 +18,7 @@ export const ATTRIBUTES = {
   HIDE_POST: "data-dfr-hide-post",
   HIDE_POPULAR: "data-dfr-hide-popular",
   HIDE_EXPLORE: "data-dfr-hide-explore",
+  HIDE_NEWS: "data-dfr-hide-news",
   HIDE_USER_FEED: "data-dfr-hide-userfeed",
   HIDE_LOGO: "data-dfr-hide-logo",
   HIDE_ADS: "data-dfr-hide-ads",
@@ -30,6 +31,7 @@ export const MESSAGES = {
   SEARCH: "Search Results have been blocked",
   ALL_POPULAR: "You have blocked access to r/All and r/Popular",
   EXPLORE: "You have blocked access to the Explore page",
+  NEWS: "You have blocked access to the News page",
   SUB_FEED: "You have blocked access to Subreddit feeds",
   USER_PROFILES: "Access to user profiles has been blocked",
   blacklisted: (subreddit: string) => `r/${subreddit} is on your blacklist`,
@@ -114,6 +116,10 @@ export const computeBlocks = (
 
     case PageType.EXPLORE:
       if (settings.blocks.explore) blockFullPage(ATTRIBUTES.HIDE_EXPLORE, MESSAGES.EXPLORE);
+      break;
+
+    case PageType.NEWS:
+      if (settings.blocks.news) blockFullPage(ATTRIBUTES.HIDE_NEWS, MESSAGES.NEWS);
       break;
 
     case PageType.USER_PROFILE:

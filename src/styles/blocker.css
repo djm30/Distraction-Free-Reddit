@@ -46,6 +46,13 @@ html[data-dfr-hide-explore] #main-content {
   display: none !important;
 }
 
+/* ===== News ===== */
+html[data-dfr-hide-news] .main-container,
+html[data-dfr-hide-news] shreddit-feed,
+html[data-dfr-hide-news] #main-content {
+  display: none !important;
+}
+
 /* ===== Sidebars ===== */
 html[data-dfr-hide-sidebar] #left-sidebar-container,
 html[data-dfr-hide-sidebar] #right-sidebar-container,

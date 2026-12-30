@@ -16,6 +16,7 @@ export const REGEXES = {
   SEARCH: buildRegex("/search/?\\?q=.*"),
   ALL_POPULAR: buildRegex(`/r/(all|popular)${TRAILING_PATH}`),
   EXPLORE: buildRegex(`/explore${TRAILING_PATH}`),
+  NEWS: buildRegex(`(?:/news${TRAILING_PATH}|/?\\?(?:[^#]*&)?feed=news(?:[&#].*)?$)`),
   USER_PROFILE: buildRegex("/user/([^/?#]+)"),
   SUBREDDIT: buildRegex(`/r/([^/?#]+)${TRAILING_PATH}`),
   POST: buildRegex("/r/([^/?#]+)/comments/.*"),
@@ -27,6 +28,7 @@ export enum PageType {
   SEARCH,
   ALL_POPULAR,
   EXPLORE,
+  NEWS,
   USER_PROFILE,
   SUBREDDIT,
   POST,
@@ -45,6 +47,8 @@ export interface PageInfo {
 const PAGE_CAPTURE_GROUP = 2;
 
 export const classifyPage = (url: string): PageInfo => {
+  // Check NEWS before HOMEPAGE because /?feed=news also matches HOMEPAGE's query pattern
+  if (REGEXES.NEWS.test(url)) return { type: PageType.NEWS };
   if (REGEXES.HOMEPAGE.test(url)) return { type: PageType.HOMEPAGE };
   if (REGEXES.NOTIFICATIONS.test(url)) return { type: PageType.NOTIFICATIONS };
   if (REGEXES.SEARCH.test(url)) return { type: PageType.SEARCH };

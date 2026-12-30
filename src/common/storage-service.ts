@@ -51,6 +51,9 @@ export const toggleOption = async (option: BlockTypes) => {
     case BlockTypes.EXPLORE:
       settings.blocks.explore = !settings.blocks.explore;
       break;
+    case BlockTypes.NEWS:
+      settings.blocks.news = !settings.blocks.news;
+      break;
     case BlockTypes.MAIN_FEED:
       settings.blocks.mainFeed = !settings.blocks.mainFeed;
       break;

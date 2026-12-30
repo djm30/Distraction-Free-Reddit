@@ -17,6 +17,7 @@ const GeneralOptions = ({ show }: Props) => {
       setMainFeed(blocks.mainFeed);
       setHideAll(blocks.all);
       setExplore(blocks.explore);
+      setNews(blocks.news);
       setSubFeed(blocks.subFeed);
       setUserFeed(blocks.userFeed);
       setSidebar(blocks.sidebar);
@@ -48,6 +49,9 @@ const GeneralOptions = ({ show }: Props) => {
 
   const [explore, setExplore] = useState(false);
   const toggleExplore = genericToggle(BlockTypes.EXPLORE, explore, setExplore);
+
+  const [news, setNews] = useState(false);
+  const toggleNews = genericToggle(BlockTypes.NEWS, news, setNews);
 
   const [subFeed, setSubFeed] = useState(false);
   const toggleSubFeed = genericToggle(BlockTypes.SUB_FEED, subFeed, setSubFeed);
@@ -100,6 +104,12 @@ const GeneralOptions = ({ show }: Props) => {
           description={"Hides the Explore page used to browse topics and communities"}
           toggled={explore}
           setToggled={toggleExplore}
+        />
+        <Option
+          title={"Hide News"}
+          description={"Hides the News feed page"}
+          toggled={news}
+          setToggled={toggleNews}
         />
         <Option
           title={"Hide Subreddit feeds"}

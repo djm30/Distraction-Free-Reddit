@@ -20,6 +20,7 @@ export interface Blocks {
   notifications: boolean;
   all: boolean;
   explore: boolean;
+  news: boolean;
   comments: boolean;
   subFeed: boolean;
   redditLogo: boolean;
@@ -32,6 +33,7 @@ export enum BlockTypes {
   USER_FEED,
   ALL,
   EXPLORE,
+  NEWS,
   COMMENTS,
   NOTIFICATIONS,
   SIDEBAR,
@@ -63,6 +65,7 @@ export const defaultSettings: BlockerSettings = {
     userFeed: true,
     all: true,
     explore: true,
+    news: true,
     comments: true,
     subFeed: true,
     redditLogo: true,

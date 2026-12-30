@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BlockMode, BlockerSettings, Blocks } from "../settings-config";
+import { BlockMode, BlockerSettings, Blocks, parseStoredSettings } from "../settings-config";
 import { ATTRIBUTES, MESSAGES, computeBlocks } from "./compute-blocks";
 import { PageType, classifyPage } from "../util/url-parser";
 
@@ -8,6 +8,7 @@ const NOTIFICATIONS_URL = "https://www.reddit.com/notifications";
 const SEARCH_URL = "https://www.reddit.com/search/?q=cats";
 const POPULAR_URL = "https://www.reddit.com/r/popular/";
 const EXPLORE_URL = "https://www.reddit.com/explore/";
+const NEWS_URL = "https://www.reddit.com/news/";
 const ALL_URL = "https://www.reddit.com/r/all/";
 const SUBREDDIT_URL = "https://www.reddit.com/r/programming/";
 const POST_URL = "https://www.reddit.com/r/programming/comments/abc123/some_post/";
@@ -22,6 +23,7 @@ const allBlocksDisabled: Blocks = {
   notifications: false,
   all: false,
   explore: false,
+  news: false,
   comments: false,
   subFeed: false,
   redditLogo: false,
@@ -93,6 +95,29 @@ describe("classifyPage", () => {
     expect(classifyPage(EXPLORE_URL).type).toBe(PageType.EXPLORE);
     expect(classifyPage("https://www.reddit.com/explore").type).toBe(PageType.EXPLORE);
     expect(classifyPage("https://www.reddit.com/explore/?category=gaming").type).toBe(PageType.EXPLORE);
+  });
+
+  it("identifies the news page via /news or ?feed=news without matching r/news or /new", () => {
+    expect(classifyPage(NEWS_URL).type).toBe(PageType.NEWS);
+    expect(classifyPage("https://www.reddit.com/news").type).toBe(PageType.NEWS);
+    expect(classifyPage("https://www.reddit.com/news/top/?t=week").type).toBe(PageType.NEWS);
+    expect(classifyPage("https://www.reddit.com/?feed=news").type).toBe(PageType.NEWS);
+    expect(classifyPage("https://www.reddit.com/?sort=hot&feed=news").type).toBe(PageType.NEWS);
+
+    expect(classifyPage("https://www.reddit.com/new").type).toBe(PageType.HOMEPAGE);
+    expect(classifyPage("https://www.reddit.com/?feed=home").type).toBe(PageType.HOMEPAGE);
+    expect(classifyPage("https://www.reddit.com/?feed=newsroom").type).toBe(PageType.HOMEPAGE);
+    expect(classifyPage("https://www.reddit.com/#feed=news").type).toBe(PageType.OTHER);
+    expect(classifyPage("https://www.reddit.com/?q=x#feed=news").type).toBe(PageType.OTHER);
+    expect(classifyPage("https://www.reddit.com/newsletter").type).toBe(PageType.OTHER);
+    expect(classifyPage("https://www.reddit.com/r/news/")).toEqual({
+      type: PageType.SUBREDDIT,
+      subreddit: "news",
+    });
+    expect(classifyPage("https://www.reddit.com/r/programming/?feed=news")).toEqual({
+      type: PageType.SUBREDDIT,
+      subreddit: "programming",
+    });
   });
 
   it("identifies r/all and r/popular as ALL_POPULAR rather than regular subreddits", () => {
@@ -223,6 +248,45 @@ describe("computeBlocks", () => {
       const decision = computeBlocks(EXPLORE_URL, createSettings({ blocks: { all: true } }));
 
       expect(decision.overlayMessage).toBeNull();
+    });
+  });
+
+  describe("on the news page", () => {
+    it("does not block when the news block is disabled", () => {
+      const decision = computeBlocks(NEWS_URL, createSettings());
+
+      expect(decision.attributes).not.toContain(ATTRIBUTES.HIDE_NEWS);
+      expect(decision.overlayMessage).toBeNull();
+    });
+
+    it("blocks /news when the news block is enabled", () => {
+      const decision = computeBlocks(NEWS_URL, createSettings({ blocks: { news: true } }));
+
+      expect(decision.attributes).toContain(ATTRIBUTES.HIDE_NEWS);
+      expect(decision.overlayMessage).toBe(MESSAGES.NEWS);
+    });
+
+    it("blocks /?feed=news when the news block is enabled", () => {
+      const decision = computeBlocks("https://www.reddit.com/?feed=news", createSettings({ blocks: { news: true } }));
+
+      expect(decision.attributes).toContain(ATTRIBUTES.HIDE_NEWS);
+      expect(decision.overlayMessage).toBe(MESSAGES.NEWS);
+    });
+
+    it("is independent of the main feed and r/all blocks", () => {
+      const decision = computeBlocks("https://www.reddit.com/?feed=news", createSettings({ blocks: { mainFeed: true, all: true } }));
+
+      expect(decision.attributes).not.toContain(ATTRIBUTES.HIDE_NEWS);
+      expect(decision.overlayMessage).toBeNull();
+    });
+  });
+
+  describe("parseStoredSettings", () => {
+    it("defaults newly added block options such as news to true for older stored settings", () => {
+      const { news: _omitted, ...legacyBlocks } = allBlocksDisabled;
+      const parsed = parseStoredSettings({ enabled: true, mode: BlockMode.BLOCK, blocks: legacyBlocks });
+
+      expect(parsed.blocks.news).toBe(true);
     });
   });
 

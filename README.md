@@ -64,6 +64,7 @@ Distraction Free Reddit allows you to customize your Reddit experience by hiding
 - **Hide main feed**: Hide the main feed of posts on the Reddit homepage, to help you avoid getting sucked into endless scrolling.
 - **Hide r/all and r/popular**: Hide the r/all and r/popular feeds, which can be sources of distractions and time-wasting content.
 - **Hide Explore**: Hide the Explore page used to browse topics and communities.
+- **Hide News**: Hide the News feed page.
 - **Hide subreddit feeds**: Hide subreddit feeds so only individual posts remain reachable.
 - **Hide user profiles**: Hide other people's profile pages. Your own profile stays visible.
 - **Hide full page search**: Hide full page search results, which can be a source of distractions.
